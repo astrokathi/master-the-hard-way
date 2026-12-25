@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bench card</title>
+<meta name="claude:search" content="Printable reference for the Raspberry Pi agent workbook: a 40-pin header map with the pins this book uses, electrical limits, wiring rules, everyday commands and a glossary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="../assets/style.css" rel="stylesheet">
+</head>
+<body>
+<main class="page">
+<h1>Bench card</h1>
+<p>Keep this beside the Pi. It belongs to the <a href="../index.html">52-week workbook</a>.</p>
+<section class="sheet"><h2>Pins used in this book</h2><div id="pins"></div></section>
+<section class="sheet"><h2>Limits that break things</h2>
+<table class="year"><tbody>
+<tr><td>Any GPIO pin</td><td>3.3 V at most. 5 V can destroy the processor.</td></tr>
+<tr><td>Current</td><td>16 mA from one pin, 50 mA from all pins together.</td></tr>
+<tr><td>LED resistor</td><td>(3.3 − LED volts) ÷ amps. Red at 4 mA: about 330 Ω.</td></tr>
+<tr><td>5 V signal to a pin</td><td>330 Ω from the signal, 470 Ω to ground, pin in the middle: 2.9 V.</td></tr>
+<tr><td>Motors and servos</td><td>Own 5 V supply. Grounds joined. Only the signal comes from the Pi.</td></tr>
+<tr><td>Heat</td><td>This board eases off at 60 C and throttles hard from 80.</td></tr>
+<tr><td>Supply</td><td>5 V, 2.5 A, micro-USB.</td></tr></tbody></table>
+<p><b>Order of work:</b> shut down, unplug, wire, check against the drawing, plug in.</p>
+<p>From the <a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html">Raspberry Pi hardware documentation</a> and <a href="https://gpiozero.readthedocs.io/en/stable/api_input.html">gpiozero</a>.</p></section>
+<section class="sheet"><h2>Everyday commands</h2>
+<pre><code>vcgencmd measure_temp ; vcgencmd get_throttled   # heat, and 0x0 means healthy power
+free -h ; df -h                                  # memory, card space
+systemctl status brain                           # is it running?
+journalctl -u brain -f                           # what is it saying?
+sudo systemctl restart brain                     # start it again
+systemctl list-timers                            # what runs next?
+i2cdetect -y 1                                   # which I2C devices answer?
+arecord -l ; aplay -l                            # microphones, speakers
+sudo shutdown -h now                             # before you touch a wire</code></pre></section>
+<section class="sheet"><h2>Words, used the same way on every page</h2>
+<table class="year"><tbody>
+<tr><td>Model</td><td>The program that turns text into more text. Usually in the cloud.</td></tr>
+<tr><td>Harness</td><td>The program on the Pi that talks to the model and runs tools.</td></tr>
+<tr><td>Tool</td><td>A function the model may ask for. It looks, or it touches.</td></tr>
+<tr><td>Agent</td><td>Model, harness and tools, working in a loop.</td></tr>
+<tr><td>Guard</td><td>Code between a request and the action. The model cannot argue with it.</td></tr>
+<tr><td>Reflex</td><td>A fast rule on the Pi that works without the model.</td></tr>
+<tr><td>Token</td><td>A piece of a word. The unit you pay for.</td></tr>
+<tr><td>Prompt injection</td><td>Text from a stranger that the model mistakes for your orders.</td></tr>
+<tr><td>Node</td><td>A small board elsewhere in the house that reports to the Pi.</td></tr></tbody></table></section>
+</main>
+<script src="../draw.js"></script>
+<script>
+document.getElementById('pins').innerHTML = drawViz({ k: 'pins', on: {
+  1: ['BME280 power', 'w'], 2: ['PIR power', 'r'], 3: ['BME280 data', 'p'], 5: ['BME280 clock', 'p'], 6: ['PIR ground', 'n'], 9: ['ground rail', 'n'],
+  11: ['LED', 'p'], 12: ['servo signal', 'p'], 13: ['button', 'p'], 14: ['servo ground', 'n'], 15: ['PIR out', 'p'] },
+  cap: 'Seen from above with the USB ports at the bottom. Pin 1 is the square one, nearest the memory card end. In code use the GPIO number, not the pin number. Red is 5 V: it goes to a part\'s power input and never to another pin.' });
+</script>
+</body>
+</html>
