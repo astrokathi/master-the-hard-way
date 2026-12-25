@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lock the Pi</title>
+<meta name="claude:search" content="Lesson 1 of the Raspberry Pi agent workbook. Step-by-step setup of a Raspberry Pi 3 B+ with Raspberry Pi OS Lite, SSH keys and no screen, with a short quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="../assets/style.css" rel="stylesheet">
+</head>
+<body>
+<main class="page">
+<h1>Lock the Pi</h1>
+<p>Lesson 1. About an hour. At the end the Pi runs the current system, has no screen, and opens only to your key. This is the detailed version of <a href="../index.html#week-01">week 1</a>.</p>
+<section class="sheet"><h2>1. Make a key on your laptop</h2>
+<p>Open a terminal. If you already have <code>~/.ssh/id_ed25519.pub</code>, skip this.</p>
+<pre><code>ssh-keygen -t ed25519
+cat ~/.ssh/id_ed25519.pub</code></pre>
+<p>Two files now exist. The one ending in <code>.pub</code> is the lock, and you may give it to anyone. The other is the key. It stays on this laptop.</p></section>
+<section class="sheet"><h2>2. Write the card</h2>
+<p>Install <a href="https://www.raspberrypi.com/documentation/computers/imager.html">Raspberry Pi Imager</a> and go through its tabs:</p>
+<ol><li><b>Device:</b> Raspberry Pi 3.</li>
+<li><b>OS:</b> Raspberry Pi OS (other), then Raspberry Pi OS Lite (64-bit). Lite has no desktop. On 1 GB of memory you want that room for the brain.</li>
+<li><b>Storage:</b> your card. Everything on it will be erased, so read the name twice.</li>
+<li><b>Hostname:</b> <code>brain</code>. <b>User:</b> a name of your own and a strong password. You need it for <code>sudo</code>.</li>
+<li><b>Wi-Fi:</b> your network. This Pi can use 2.4 and 5 GHz. Set the right country under Localisation.</li>
+<li><b>Remote access:</b> enable SSH, choose public key, and paste the contents of the <code>.pub</code> file.</li></ol>
+<p>Leave Raspberry Pi Connect off. You do not need it for this book.</p></section>
+<section class="sheet"><h2>3. First login</h2>
+<p>Put the card in, connect the power, and wait a few minutes. Then, from the laptop:</p>
+<pre><code>ssh yourname@brain.local</code></pre>
+<p>The first time, it asks whether you trust this machine. Say yes. If the name is not found, look up the Pi's address in your router and use that in place of <code>brain.local</code>.</p>
+<pre><code>sudo apt update &amp;&amp; sudo apt full-upgrade
+sudo reboot</code></pre></section>
+<section class="sheet"><h2>4. Check three things</h2>
+<pre><code>free -h                  # about 900 MB in total, most of it free
+vcgencmd measure_temp    # below 60 when idle
+vcgencmd get_throttled   # throttled=0x0</code></pre>
+<p>If the last one is not <code>0x0</code>, suspect the power supply. This board wants 5 V at 2.5 A, and many phone chargers and thin cables fall short. Fix that now. Weak power causes faults that look like bugs.</p>
+<p>Now prove the lock. From the laptop:</p>
+<pre><code>ssh -o PubkeyAuthentication=no yourname@brain.local</code></pre>
+<p>You want to read <code>Permission denied (publickey)</code>. If it asks for a password instead, run these on the Pi, and keep your current login open until the test passes:</p>
+<pre><code>echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/10-keys-only.conf
+sudo systemctl restart ssh</code></pre></section>
+<section class="sheet"><h2>Check yourself</h2>
+<div class="quiz" data-quiz='[{"q":"Which file goes onto the Pi?","a":["The private key","The public key","The passphrase file"],"right":1,"why":"It is only a lock. Holding it lets nobody in."},{"q":"Why Lite and not the desktop?","a":["It leaves memory free","It allows remote login","It supports more sensors"],"right":0,"why":"With 1 GB, an unused desktop is memory your programs cannot have."},{"q":"get_throttled shows 0x50005. What do you check first?","a":["The Wi-Fi password","The memory card","The power supply"],"right":2,"why":"That value reports low voltage and throttling, now and since boot."}]'></div>
+<p><b>You are done when</b> the password login is refused and your key gets in. Write every choice you made into <code>rebuild.md</code>.</p>
+<p>Stuck? Paste the exact command and its full output to your agent teacher in chat, without keys or passwords. Then go on to <a href="0002-the-first-answer.html">lesson 2, the first answer</a>. The <a href="../reference/bench-card.html">bench card</a> has the commands on one page.</p></section>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

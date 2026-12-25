@@ -1,0 +1,25 @@
+# Week 4. Install with:
+#   sudo mkdir -p /opt/brain && sudo cp -r brain.py tools /opt/brain/
+#   sudo install -m 600 -o root .env /etc/brain.env
+#   sudo cp brain.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now brain
+[Unit]
+Description=The Pi's brain
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -B /opt/brain/brain.py serve
+EnvironmentFile=/etc/brain.env
+Restart=always
+RestartSec=5
+# A throwaway user with no home, no sudo and one writable folder: /var/lib/brain
+DynamicUser=yes
+StateDirectory=brain
+ProtectHome=yes
+PrivateTmp=yes
+# From week 12, when the brain gets hands:
+# SupplementaryGroups=gpio i2c
+
+[Install]
+WantedBy=multi-user.target

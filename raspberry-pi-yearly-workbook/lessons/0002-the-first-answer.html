@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The first answer</title>
+<meta name="claude:search" content="Lesson 2 of the Raspberry Pi agent workbook. Step-by-step: run a small Python agent harness on a Raspberry Pi with an OpenAI-compatible API key, and check what it did. Includes fixes for common errors and a quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="../assets/style.css" rel="stylesheet">
+</head>
+<body>
+<main class="page">
+<h1>The first answer</h1>
+<p>Lesson 2. About 45 minutes. At the end the Pi answers a question about itself, and you know which part of the answer came from where. This is the detailed version of <a href="../index.html#week-02">week 2</a>.</p>
+<section class="sheet"><h2>1. Copy the harness</h2>
+<p>On your laptop, fetch this workbook's folder and copy the harness to the Pi:</p>
+<pre><code>git clone https://github.com/astrokathi/master-the-hard-way.git
+cd master-the-hard-way/raspberry-pi-yearly-workbook
+scp -r brain yourname@brain.local:
+ssh yourname@brain.local
+cd brain
+python3 brain.py tools</code></pre>
+<p>You should see <code>pi_health</code>, which looks, and <code>save_note</code>, which touches. There is nothing to install. It needs only the Python that comes with the system.</p></section>
+<section class="sheet"><h2>2. Give it your key</h2>
+<p>You need three things from your provider: the base address, which usually ends in <code>/v1</code>, a key, and the name of a model that supports tool calling. Set a monthly spending limit on the provider's site first.</p>
+<pre><code>cp env.example .env
+chmod 600 .env
+nano .env</code></pre>
+<p>Fill in the first three lines, save with Ctrl+O, leave with Ctrl+X. <code>chmod 600</code> means only you can read the file. The harness refuses to start if others can.</p></section>
+<section class="sheet"><h2>3. Ask</h2>
+<pre><code>python3 brain.py ask "How hot are you running, and is that fine?"</code></pre>
+<p>The model has never seen your Pi. It asked for <code>pi_health</code>, the harness ran it, and the model read the result. The request and result messages follow the same <a href="https://openrouter.ai/docs/guides/features/tool-calling.md">tool-calling format</a> across compatible providers.</p>
+<div class="scroll"><table class="year fixes"><thead><tr><th>If you see</th><th>Then</th></tr></thead><tbody>
+<tr><td>the API answered 401</td><td>The key is wrong, or belongs to another provider. Look for a stray space.</td></tr>
+<tr><td>the API answered 404</td><td>The base address or the model name is wrong. Remove <code>/chat/completions</code> from the address if you added it.</td></tr>
+<tr><td>the API answered 400</td><td>Read the text after it. Often the model does not support tools. Choose another.</td></tr>
+<tr><td>the API answered 429</td><td>Too many requests, or no credit. The harness already waited and tried four times.</td></tr>
+<tr><td>cannot reach the API</td><td>Try <code>ping -c 3 raspberrypi.com</code>. If that fails too, it is your network.</td></tr>
+<tr><td>an answer with no real numbers</td><td>The model did not use the tool. Check the log below. Try a stronger model.</td></tr></tbody></table></div></section>
+<section class="sheet"><h2>4. See what really happened</h2>
+<pre><code>cat state/log.jsonl</code></pre>
+<p>Find the line with <code>"event": "tool"</code>. That is the Pi's own reading. If an answer mentions a number that is in no such line, the model made it up.</p>
+<p>Now let it touch something. Say no the first time and yes the second:</p>
+<pre><code>python3 brain.py ask "Save a note that today the Pi got its brain."
+cat state/notes.txt</code></pre></section>
+<section class="sheet"><h2>Check yourself</h2>
+<div class="quiz" data-quiz='[{"q":"Where does the model run?","a":["On the Pi","In the cloud","On your laptop"],"right":1,"why":"The Pi runs the harness and the tools. Only text travels."},{"q":"Who runs pi_health?","a":["The harness does","The model does","The provider does"],"right":0,"why":"The model can only ask. Your code decides and acts."},{"q":"Where may the key be kept?","a":["In the code","In the chat","In the .env"],"right":2,"why":"One private file, readable only by you, and never in git."}]'></div>
+<p><b>You are done when</b> you can point at the log line behind an answer. Next is <a href="../index.html#week-03">week 3</a>, then <a href="../index.html#week-04">week 4</a> makes it survive a power cut.</p>
+<p>Unsure about any line of <code>brain.py</code>? Ask your agent teacher in chat to explain it, and explain it back before you move on. The <a href="../reference/bench-card.html">bench card</a> lists the commands.</p></section>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
